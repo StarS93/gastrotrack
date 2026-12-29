@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GastroTrack Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; text-align:center; }
+    main { max-width:500px; margin:auto; background:white; padding:20px; border-radius:15px; }
+    h1 { color:#17365d; }
+    button { width:100%; padding:16px; margin-top:12px; border:0; border-radius:10px; background:#17365d; color:white; font-size:17px; }
+    #reader { margin-top:20px; }
+    p { color:#555; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>GastroTrack</h1>
+  <p>Inquadra il codice della confezione</p>
+  <div id="reader"></div>
+  <button onclick="startScan()">Apri fotocamera</button>
+  <p id="status"></p>
+</main>
+
+<script>
+const APP_URL = "https://script.google.com/macros/s/AKfycbwvwgOhdnkEkpXFz1kJgIHxcWbYGL8VQ-j49W_lRizNd-0MzIHQ6MwYcqBo4DNx_ml0/exec";
+
+let scanner;
+
+function startScan() {
+  if (scanner) return;
+
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 280, height: 160 } },
+    function(decodedText) {
+      document.getElementById("status").textContent = "Codice letto!";
+
+      scanner.stop().then(() => {
+        window.location.href = APP_URL + "?code=" + encodeURIComponent(decodedText);
+      });
+    }
+  ).catch(function(error) {
+    scanner = null;
+    document.getElementById("status").textContent =
+      "Impossibile aprire la fotocamera. Controlla i permessi.";
+  });
+}
+</script>
+</body>
+</html>
