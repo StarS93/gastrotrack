@@ -21,16 +21,52 @@
       border-radius: 15px;
     }
     h1 { color: #17365d; }
+    p { color: #555; line-height: 1.5; }
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #17365d;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
     #reader { margin-top: 20px; }
-    p { color: #555; }
+    .advice {
+      background: #f0f4f8;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 20px;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
 <main>
   <h1>GastroTrack</h1>
-  <p>Inquadra il codice della confezione</p>
+
+  <div id="instructions">
+    <h3>Come utilizzare lo scanner</h3>
+    <p>
+      Avvicina la fotocamera al codice a barre e assicurati
+      che il codice occupi interamente il riquadro di scansione.
+    </p>
+
+    <div class="advice">
+      <strong>💡 Consiglio</strong>
+      <p>
+        Se la fotocamera non mette a fuoco, chiudila e
+        riaprila avvicinandola al codice a barre.
+      </p>
+    </div>
+
+    <button onclick="startScan()">Continua</button>
+  </div>
+
   <div id="reader"></div>
-  <p id="status">Avvio fotocamera...</p>
+  <p id="status"></p>
 </main>
 
 <script>
@@ -41,6 +77,10 @@ let processing = false;
 
 async function startScan() {
   if (scanner) return;
+
+  document.getElementById("instructions").style.display = "none";
+  document.getElementById("status").textContent =
+    "Avvio fotocamera...";
 
   if (!window.Html5Qrcode) {
     document.getElementById("status").textContent =
@@ -58,7 +98,8 @@ async function startScan() {
         if (processing) return;
         processing = true;
 
-        document.getElementById("status").textContent = "Codice letto!";
+        document.getElementById("status").textContent =
+          "Codice letto!";
 
         try {
           await scanner.stop();
@@ -71,18 +112,14 @@ async function startScan() {
 
     document.getElementById("status").textContent =
       "Fotocamera attiva. Inquadra il codice.";
+
   } catch (error) {
     scanner = null;
     document.getElementById("status").textContent =
       "Impossibile aprire la fotocamera. Controlla i permessi del browser.";
+    document.getElementById("instructions").style.display = "block";
   }
 }
-
-// Avvio automatico appena la pagina è pronta
-window.addEventListener("load", function() {
-  startScan();
-});
 </script>
-</main>
 </body>
 </html>
